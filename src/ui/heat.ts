@@ -90,7 +90,12 @@ export function drawHeat(hours: Hour[], hot: number, onPick: (day: number) => vo
   });
   c.addEventListener('pointerleave', hide);
   c.addEventListener('blur', hide);
-  c.addEventListener('click', () => pickWeek(sel));
+  // A tap can arrive without any pointer movement, so read the day from the click itself.
+  c.addEventListener('click', (e) => {
+    const r = c.getBoundingClientRect();
+    tip(null);
+    pickWeek(Math.max(0, Math.min(cells.length - 1, Math.floor(((e.clientX - r.left) / r.width) * cells.length))));
+  });
   c.addEventListener('keydown', (e) => {
     const step = { ArrowRight: 1, ArrowLeft: -1, PageDown: 30, PageUp: -30 }[e.key];
     if (e.key === 'Enter') return pickWeek(sel);

@@ -6,7 +6,7 @@ import { isHot, judge, MARGIN, refillTimes, type Verdict } from './model/verdict
 import { predict, STUDIES } from './model/studies.ts';
 import { forecast, lastYear, search, SPINUP, type Place } from './data/weather.ts';
 import { $, asDate, clock, dayMonth, dayName, deg, esc, MONTHS } from './ui/dom.ts';
-import { mountPot, showPot } from './ui/pot.ts';
+import { clearPot, mountPot, showPot } from './ui/pot.ts';
 import { drawChart } from './ui/chart.ts';
 import { drawHeat, setKeep } from './ui/heat.ts';
 import { mountMap, setMapLimit } from './ui/map.ts';
@@ -57,12 +57,12 @@ function words(v: Verdict, hours: Hour[]): { head: string; body: string } {
   switch (v.outcome) {
     case 'shelf-ok': return { head: was ? 'No pot was needed that week.' : 'No pot needed this week.', body: `An ordinary shelf peaks at ${deg(v.shelfPeak)}, safely under the ${limit}° limit. Keep insulin out of the sun and check again next week.` };
     case 'too-cold': return { head: 'Heat is not the problem here.', body: 'The room may come close to freezing. Insulin that has frozen has to be thrown away, so keep it near you and off the window sill.' };
-    case 'pot-works': return { head: was ? 'Yes, all week.' : 'Yes. Use the pot.', body: `${shelf} In the pot, none: it peaks at ${deg(v.potPeak)}.` };
+    case 'pot-works': return { head: was ? 'Yes, all week.' : 'Yes. Use the pot.', body: `${shelf} In the pot, none: it peaks at ${deg(v.potPeak)}. Keep it in a sealed, dry bag.` };
     default: {
       const gap = worstGap(hours);
       const when = gap ? ` The longest stretch the pot can’t cover is ${dayName(gap[0].time)} ${clock(gap[0].time)} to ${dayName(gap[1].time)} ${clock(gap[1].time)}.` : '';
       return v.outcome === 'pot-helps'
-        ? { head: 'It helps, but not enough.', body: `${shelf} The pot cuts that to ${hrs(v.potHours)}.${when} Use it, and plan a fridge or cold pack for those hours.` }
+        ? { head: 'It helps, but not enough.', body: `${shelf} The pot cuts that to ${hrs(v.potHours)}.${when} Use it with a sealed, dry bag, and plan a fridge for those hours.` }
         : { head: 'No. Find a fridge.', body: `${shelf} The pot only cuts that to ${hrs(v.potHours)}, because the air is too hot and damp for water to evaporate fast.${when} Ask a clinic, pharmacy or neighbour about cold storage.` };
     }
   }
@@ -156,9 +156,16 @@ async function open(p: Place) {
   $<HTMLInputElement>('#place').value = p.region ? `${p.name}, ${p.region}` : p.name;
   history.replaceState(null, '', `#at=${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)},${encodeURIComponent(p.region)}`);
   document.body.classList.add('busy');
+  $('#heat').innerHTML = ''; $('#months').innerHTML = '';
   $('#year-sub').textContent = 'Loading a year of recorded weather…';
   const a = forecast(p).then((r) => { if (mine === ticket) { live = r; if (replay === null) renderWeek(); } })
-    .catch((e) => { if (mine === ticket) fail('#verdict', e); })
+    .catch((e) => {
+      if (mine !== ticket) return;
+      fail('#verdict', e);
+      // Never leave another place's numbers on screen.
+      $('#chart').innerHTML = ''; $('#todo').innerHTML = ''; $('#week-sub').textContent = '';
+      $('#verdict').className = ''; clearPot();
+    })
     .finally(() => { if (mine === ticket) document.body.classList.remove('busy'); });
   const b = lastYear(p).then((r) => { if (mine === ticket) { year = r; renderYear(); } })
     .catch((e) => { if (mine === ticket) { fail('#year-sub', e); $('#heat').innerHTML = ''; $('#months').innerHTML = ''; } });

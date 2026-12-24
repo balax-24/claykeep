@@ -36,6 +36,11 @@ export function mountPot() {
 </svg>`;
 }
 
+export function clearPot() {
+  for (const id of ['#t-room', '#t-pot']) { $(id).textContent = '–'; $(id).classList.remove('hot'); }
+  $('#t-when').textContent = '';
+}
+
 export function showPot(h: Hour, limit: number, label: string) {
   $('#t-room').textContent = deg(h.room);
   $('#t-pot').textContent = deg(h.pot);
