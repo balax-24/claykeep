@@ -13,7 +13,7 @@ Made for [GenHacks](https://genhacks-open.devpost.com), Healthcare & Environment
 
 - **This week:** hour-by-hour shelf and pot temperature for the next 7 days, a verdict, and the hours the pot can't cover.
 - **Watering:** litres lost per day, refill times, calendar reminders and a picture card to print.
-- **The past year:** all 8,760 hours, shelf against pot. Click a day to replay that week.
+- **The past year:** every hour, shelf against pot. Click a day to replay that week.
 - **The world:** 134 cities over 2025, month by month, for 25 °C and 30 °C leaflets.
 - **Your room:** enter one thermometer reading to correct the indoor estimate.
 - **Offline:** places you have opened still work without a connection.

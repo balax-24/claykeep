@@ -25,7 +25,7 @@ You can also see every hour of the past year, and 134 cities around the world.
 The core is a heat balance that runs in the browser: heat comes in from the room, evaporation takes it out.
 Only one number is fitted, using a 2022 study from Thailand. We then tested it against studies it had never
 seen. In Mali the pot measured 22.2 °C and the model says 21.7 °C. TypeScript, Vite, D3 for the map, a canvas
-for the 8,760-hour year view, Open-Meteo for weather, and 28 automated tests. No server and no API keys.
+for the hour-by-hour year view, Open-Meteo for weather, and 28 automated tests. No server and no API keys.
 
 ### Challenges
 Our first idea of the result was wrong. We assumed the pot would fail in humid cities. When we ran a full

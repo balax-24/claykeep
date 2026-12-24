@@ -29,7 +29,7 @@ Claykeep answers one question: **will a clay pot keep insulin under its limit wh
 ## Build
 1. Model: humidity -> wet surface -> pot temperature, thermal lag, water use
 2. Live 7-day forecast for any place (Open-Meteo, no key), verdict, refill times
-3. Year view: 8,760 hours, shelf vs pot, click a week to replay it
+3. Year view: every hour, shelf vs pot, click a week to replay it
 4. World atlas: where the pot works, precomputed
 5. Validation shown inside the app, including where it is weak
 6. Works offline after first load; printable card; calendar reminders
