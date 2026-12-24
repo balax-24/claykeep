@@ -1,0 +1,30 @@
+{
+  "name": "claykeep",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Will a clay pot keep insulin cool enough where you live, this week?",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "atlas": "node scripts/build-atlas.ts"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/node": "^26.6.12",
+    "@types/topojson-client": "^3.1.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/public-sans": "^5.3.1",
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

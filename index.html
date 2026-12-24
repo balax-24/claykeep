@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claykeep: will a clay pot keep insulin cool this week?</title>
+<meta name="description" content="A forecast for clay-pot coolers. See whether evaporation can keep insulin under its limit where you live, hour by hour.">
+<meta name="theme-color" content="#e8eef0">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+<a class="skip" href="#answer">Skip to the answer</a>
+<header class="top">
+  <a class="mark" href="./" aria-label="Claykeep home"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M5 8h22l-3 18a3 3 0 0 1-3 2.500H11A3 3 0 0 1 8 26z" fill="#c2571a"/><path d="M10 8h12l-1.500 14a2 2 0 0 1-2 1.800h-5a2 2 0 0 1-2-1.800z" fill="#0b7ba8"/></svg>Claykeep</a>
+  <nav aria-label="Sections"><a href="#week">This week</a><a href="#year">The year</a><a href="#world">The world</a><a href="#proof">How sure are we?</a></nav>
+</header>
+<main>
+  <section class="ask" id="answer">
+    <div class="ask-text">
+      <form id="find" role="search" autocomplete="off">
+        <label for="place" class="question">Will a clay pot keep insulin cool enough in</label>
+        <div class="place-box">
+          <input id="place" type="text" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" spellcheck="false">
+          <button type="button" id="here">Use my location</button>
+          <ul id="matches" role="listbox" aria-label="Matching places" hidden></ul>
+        </div>
+      </form>
+      <div class="tries"><span>Try</span><span id="tries"></span></div>
+      <div id="verdict" aria-live="polite"></div>
+    </div>
+    <figure class="pot" id="pot"></figure>
+  </section>
+
+  <section id="week" class="panel">
+    <div class="panel-head">
+      <div><h2 id="week-title">The next 7 days</h2><p id="week-sub"></p></div>
+      <button type="button" id="live" hidden>Back to this week</button>
+    </div>
+    <form id="setup" class="setup">
+      <label>Limit on the leaflet<select id="limit"><option value="30">30 °C</option><option value="25">25 °C</option></select></label>
+      <label>The room<select id="room"></select></label>
+      <label>Where the pot stands<select id="spot"><option value="still">Indoors, still air</option><option value="breezy">In a breeze</option></select></label>
+      <label id="thermo-wrap">Room thermometer now, if you have one<span class="unit"><input id="thermo" type="number" inputmode="decimal" step="0.1" min="-10" max="60" placeholder="e.g. 31.5">°C</span></label>
+    </form>
+    <div id="chart" class="chart"></div>
+    <div class="todo" id="todo"></div>
+  </section>
+
+  <section id="year" class="panel">
+    <div class="panel-head">
+      <div><h2>Every hour of the past year</h2><p id="year-sub">Loading a year of recorded weather…</p></div>
+      <div class="switch" role="radiogroup" aria-label="Where the insulin is kept">
+        <label><input type="radio" name="keep" value="room" checked><span>On a shelf</span></label>
+        <label><input type="radio" name="keep" value="pot"><span>In the clay pot</span></label>
+      </div>
+    </div>
+    <div id="heat"></div>
+    <div class="scroll"><table id="months"></table></div>
+  </section>
+
+  <section id="world" class="panel">
+    <div class="panel-head">
+      <div><h2>Where the pot works</h2><p id="world-sub"></p></div>
+      <div class="switch" role="radiogroup" aria-label="Limit on the leaflet"><label><input type="radio" name="wl" value="30" checked><span>30 °C leaflet</span></label><label><input type="radio" name="wl" value="25"><span>25 °C leaflet</span></label></div>
+    </div>
+    <div class="month-row"><button type="button" id="play">Play the year</button><input id="month" type="range" min="0" max="12" value="0" aria-label="Month"><output id="month-name" for="month">Whole year</output></div>
+    <div id="map"></div>
+    <details><summary>Show the map as a table</summary><div class="scroll"><table id="cities"></table></div></details>
+  </section>
+
+  <section id="proof" class="panel proof">
+    <h2>How sure are we?</h2>
+    <p class="lead">The pot model has one fitted number, taken from a year of measurements in Thailand. We then asked it to predict other studies it had never seen.</p>
+    <div class="scroll"><table id="studies"></table></div>
+    <div class="cols">
+      <div><h3>What can throw it off</h3><ul>
+        <li>Your room. Weather data is outdoors, so indoor heat is an estimate. One thermometer reading fixes most of the error.</li>
+        <li>Your pot. Glazed pots, sealed lids and dry sand cool far less. The model assumes two unglazed pots with wet sand between them and a damp cloth on top.</li>
+        <li>Sun. A pot in direct sun can end up hotter than the shelf.</li>
+      </ul><p>To allow for this, an hour counts as too hot from 1 °C below the limit.</p></div>
+      <div><h3>What it cannot tell you</h3><ul>
+        <li>Whether a vial of insulin still works. It only compares temperature with the limit on the leaflet.</li>
+        <li>What to do about your dose. Ask your nurse, doctor or pharmacist.</li>
+      </ul><p>Unopened insulin belongs in a fridge at 2 to 8 °C. A pot is for the vial or pen in use when there is no fridge. Keep it in a sealed, dry bag: East African guidelines warn that insulin stored in wet pots can become contaminated.</p></div>
+    </div>
+    <p class="sources">Weather and place search: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), including ERA5 reanalysis. Studies: <a href="https://doi.org/10.1080/07853890.2022.2067355">Taerahkun &amp; Sriphrapradang 2022</a>, <a href="https://doi.org/10.1111/dme.13194">Ogle et al. 2016</a>, <a href="https://d-lab.mit.edu/clay-pot-coolers">MIT D-Lab</a>. Coastlines: Natural Earth.</p>
+  </section>
+</main>
+<footer><p>Built for GenHacks 2026. Not a medical device. No account, and nothing you type is stored on a server of ours.</p></footer>
+<div id="tip" class="tip" role="status" hidden></div>
+<section id="card" class="card" aria-hidden="true"></section>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
