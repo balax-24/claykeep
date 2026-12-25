@@ -7,7 +7,7 @@ wet sand between them cool by evaporation and need no electricity. How well that
 weather. Claykeep takes the forecast for any town, runs it through a physical model of the pot, and
 gives a plain answer.
 
-**Try it: https://balax-24.github.io/claykeep/**
+**Try it: https://balax-24.github.io/claykeep/** · [Watch the demo (2:19)](https://youtu.be/QGTJryuiulE)
 
 Made for [GenHacks](https://genhacks-open.devpost.com), Healthcare & Environmental track.
 
