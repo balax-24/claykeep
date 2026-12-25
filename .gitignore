@@ -4,3 +4,4 @@ dist
 *.log
 video/frames
 .claude
+docs/SUBMISSION.md

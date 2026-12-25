@@ -1,4 +1,4 @@
-# Claykeep: plan to win GenHacks
+# Claykeep: project plan
 
 **Hackathon:** GenHacks (Devpost), https://genhacks-open.devpost.com
 **Registered:** 24 Dec 2026, solo
@@ -41,5 +41,5 @@ Claykeep answers one question: **will a clay pot keep insulin under its limit wh
 
 ## Rules check
 - Started after 1 Nov 2026: yes, new repository.
-- AI tools must be listed in the project description: yes, see docs/SUBMISSION.md.
+- AI tools must be listed in the project description: yes, see the README.
 - Needs: project page, demo video up to 3 minutes on YouTube/Vimeo, public code link, track.
