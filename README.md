@@ -85,4 +85,4 @@ No API keys. Weather and place search come from [Open-Meteo](https://open-meteo.
 ## Built with
 
 TypeScript, Vite, Vitest, d3-geo, topojson-client, world-atlas (Natural Earth), Bricolage Grotesque and Public Sans
-through Fontsource, Open-Meteo. Code, text and translations were written with Claude Code (Claude Opus 5.6). MIT licence.
+through Fontsource, Open-Meteo. Code, text and translations were written with Claude Code (Claude Opus 5.6). The demo video uses an AI-generated voice (ElevenLabs). MIT licence.
