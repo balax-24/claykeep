@@ -2,6 +2,7 @@
 
 **Hackathon:** GenHacks (Devpost), https://genhacks-open.devpost.com
 **Registered:** 24 Dec 2026, solo
+**Status:** submitted 25 Dec 2026. Winners announced 9 Jan 2027.
 **Deadline:** 26 Dec 2026, 5:00 PM ET = **27 Dec 2026, 3:30 AM IST**
 **Prize:** 1st place CAD 500 cash + credits. Track prize CAD 50.
 **Track:** Healthcare & Environmental
