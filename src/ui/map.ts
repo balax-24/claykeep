@@ -53,9 +53,10 @@ export function mountMap(open: (p: Place) => void) {
     const name = m === 0 ? t.wholeYear : monthName(m - 1);
     $('.map-key').innerHTML = KINDS.map((k) => `<span><i class="d ${k}"></i>${t.kinds[k]}</span>`).join('');
     play.textContent = timer ? t.pause : t.play;
+    // Always the whole year: in a single month, a warmer world has more places with any hot hours to rescue.
     document.querySelectorAll('#warm label').forEach((l, d) => {
       l.querySelector('b')!.textContent = t.warm(d);
-      l.querySelector('small')!.textContent = t.warmWorks(cities.filter((c) => { const [s, p] = at(c, m, d); return kindOf(s, p) === 'works'; }).length);
+      l.querySelector('small')!.textContent = t.warmWorks(cities.filter((c) => { const [s, p] = at(c, 0, d); return kindOf(s, p) === 'works'; }).length);
     });
     $('#month-name').textContent = name;
     slider.setAttribute('aria-valuetext', name);

@@ -49,7 +49,7 @@ button:hover { background: var(--ink); color: #fff; }
 .note { margin-top: 14px; font-size: .9375rem; color: var(--clay-ink); }
 .area { stroke: none; } .area.room { fill: var(--clay); fill-opacity: .14; } .area.pot { fill: var(--water); fill-opacity: .16; } .k.band { height: 11px; background: linear-gradient(90deg, rgb(194 87 26 / .28) 50%, rgb(11 123 168 / .3) 50%); }
 .sure { margin-top: 12px; font-weight: 600; } .sure:empty { display: none; }
-.warm { margin-bottom: 18px; } .warm p { margin-top: 10px; font-size: .9375rem; color: var(--soft); }
+.warm { margin-bottom: 18px; } .warm p { max-width: none; margin-top: 10px; font-size: .9375rem; color: var(--soft); }
 #warm { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } #warm label { flex: 1; min-width: 110px; } #warm input { position: absolute; opacity: 0; }
 #warm span { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid #9fb0b8; border-radius: 8px; cursor: pointer; } #warm b { font: 650 1.25rem var(--display); } #warm small { font-size: .9375rem; color: var(--soft); }
 #warm input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; } #warm input:checked + span small { color: #d5e1e6; } #warm input:focus-visible + span { outline: 3px solid var(--water); outline-offset: 2px; }
@@ -84,7 +84,7 @@ button:hover { background: var(--ink); color: #fff; }
 th, td { text-align: left; padding: 10px 12px 10px 0; border-top: 1px solid var(--line); vertical-align: top; font-weight: 400; } thead th { font-weight: 600; } thead th, thead td { border-top: 0; } .n { text-align: right; font-variant-numeric: tabular-nums; } tbody th { white-space: nowrap; font-weight: 600; }
 
 .month-row { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; } .month-row input { flex: 1; max-width: 460px; accent-color: var(--water); height: 44px; } .month-row output { font: 650 1.25rem var(--display); min-width: 7ch; } #play { min-width: 134px; }
-#map svg { width: 100%; height: auto; display: block; } .land { fill: #dbe4e7; } #map circle { stroke: var(--panel); stroke-width: 1.5; cursor: pointer; transition: fill .3s; } #map circle:hover { stroke: var(--ink); stroke-width: 2; }
+#map svg { width: 100%; height: auto; max-height: max(320px, 56vh); display: block; } .land { fill: #dbe4e7; } #map circle { stroke: var(--panel); stroke-width: 1.5; cursor: pointer; transition: fill .3s; } #map circle:hover { stroke: var(--ink); stroke-width: 2; }
 #map .works { fill: var(--water); } #map .helps { fill: #e0a43a; } #map .fails { fill: #b03a10; } #map .none { fill: #93a5ad; }
 .d { width: 11px; height: 11px; border-radius: 50%; } .d.works { background: var(--water); } .d.helps { background: #e0a43a; } .d.fails { background: #b03a10; } .d.none { background: #93a5ad; }
 details { margin-top: 14px; } summary { cursor: pointer; padding: 10px 0; font-weight: 600; } details .scroll { max-height: 420px; }
