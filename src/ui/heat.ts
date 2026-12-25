@@ -1,5 +1,6 @@
 import type { Hour } from '../model/room.ts';
-import { $, asDate, clock, dayMonth, deg, MONTHS, tip } from './dom.ts';
+import { t as words } from '../i18n.ts';
+import { $, asDate, clock, dayMonth, deg, tip } from './dom.ts';
 
 type Keep = 'room' | 'pot';
 /** Degrees relative to the hot threshold -> colour. Blue is safely below, grey is close, orange is too hot. */
@@ -69,10 +70,10 @@ export function drawHeat(hours: Hour[], hot: number, onPick: (day: number) => vo
   wipe = shown === 'pot' ? 1 : 0;
   const starts = cells.map((d, i) => ({ i, t: d[0].time })).filter(({ t }) => t.slice(8, 10) === '01');
   $('#heat').innerHTML = `
-<div class="heat-grid"><div class="heat-y"><span>Midnight</span><span>Noon</span><span>Midnight</span></div>
-<div class="heat-main"><canvas width="${cells.length}" height="24" tabindex="0" role="img" aria-label="Temperature for every hour of the past year. Left and right arrows choose a day, Enter replays that week."></canvas><div class="heat-sel" hidden></div>
-<div class="heat-x">${starts.map(({ i, t }) => `<span style="left:${((i / cells.length) * 100).toFixed(2)}%">${MONTHS[asDate(t).getUTCMonth()]}</span>`).join('')}</div></div></div>
-<div class="heat-key"><span>12° under</span><i></i><span>Too hot from ${hot}°</span><i class="hot"></i><span>8° over</span><em>Click any day to replay that week above.</em></div>`;
+<div class="heat-grid"><div class="heat-y"><span>${words.midnight}</span><span>${words.noon}</span><span>${words.midnight}</span></div>
+<div class="heat-main"><canvas width="${cells.length}" height="24" tabindex="0" role="img" aria-label="${words.heatAria}"></canvas><div class="heat-sel" hidden></div>
+<div class="heat-x">${starts.map(({ i, t }) => `<span style="left:${((i / cells.length) * 100).toFixed(2)}%">${words.month(asDate(t))}</span>`).join('')}</div></div></div>
+<div class="heat-key"><span>${words.under}</span><i></i><span>${words.hotFrom(hot)}</span><i class="hot"></i><span>${words.over}</span><em>${words.pickDay}</em></div>`;
   paint();
   const c = $<HTMLCanvasElement>('#heat canvas'), mark = $('#heat .heat-sel');
   const show = (day: number, hour: number, cx: number, cy: number) => {
@@ -81,7 +82,7 @@ export function drawHeat(hours: Hour[], hot: number, onPick: (day: number) => vo
     mark.hidden = false;
     mark.style.left = `${(sel / cells.length) * 100}%`;
     mark.style.width = `${(Math.min(7, cells.length - sel) / cells.length) * 100}%`;
-    tip(`<b>${dayMonth(h.time)}, ${clock(h.time)}</b><span><i class="k room"></i>${deg(h.room)} on the shelf</span><span><i class="k pot"></i>${deg(h.pot)} in the pot</span>`, cx, cy);
+    tip(`<b>${dayMonth(h.time)}, ${clock(h.time)}</b><span><i class="k room"></i>${words.tipShelf(deg(h.room))}</span><span><i class="k pot"></i>${words.tipPot(deg(h.pot))}</span>`, cx, cy);
   };
   const hide = () => { mark.hidden = true; tip(null); };
   c.addEventListener('pointermove', (e) => {

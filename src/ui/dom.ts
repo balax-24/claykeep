@@ -1,3 +1,5 @@
+import { t as words } from '../i18n.ts';
+
 export const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
 const ENT: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -5,17 +7,14 @@ export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ENT[c]);
 
 export const deg = (t: number) => `${t.toFixed(1)}°`;
 
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Month name, 0 for January. */
+export const monthName = (m: number) => words.month(new Date(Date.UTC(2026, m, 15)));
 
 /** Times from the weather service are local wall-clock strings, so read them as UTC and never convert. */
 export const asDate = (t: string) => new Date(t + ':00Z');
-export const dayName = (t: string) => DAYS[asDate(t).getUTCDay()];
-export const dayMonth = (t: string) => `${asDate(t).getUTCDate()} ${MONTHS[asDate(t).getUTCMonth()]}`;
-export const clock = (t: string) => {
-  const h = +t.slice(11, 13);
-  return `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
-};
+export const dayName = (t: string) => words.day(asDate(t));
+export const dayMonth = (t: string) => `${asDate(t).getUTCDate()} ${words.month(asDate(t))}`;
+export const clock = (t: string) => words.hour(+t.slice(11, 13));
 
 export function tip(html: string | null, x = 0, y = 0) {
   const box = $('#tip');

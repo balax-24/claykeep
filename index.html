@@ -10,23 +10,25 @@
 <link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
-<a class="skip" href="#answer">Skip to the answer</a>
+<a class="skip" href="#answer" data-t="skip">Skip to the answer</a>
 <header class="top">
   <a class="mark" href="./" aria-label="Claykeep home"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M5 8h22l-3 18a3 3 0 0 1-3 2.500H11A3 3 0 0 1 8 26z" fill="#c2571a"/><path d="M10 8h12l-1.500 14a2 2 0 0 1-2 1.800h-5a2 2 0 0 1-2-1.800z" fill="#0b7ba8"/></svg>Claykeep</a>
-  <nav aria-label="Sections"><a href="#week">This week</a><a href="#year">The year</a><a href="#world">The world</a><a href="#proof">How sure are we?</a></nav>
+  <nav aria-label="Sections"><a href="#week" data-t="navWeek">This week</a><a href="#year" data-t="navYear">The year</a><a href="#world" data-t="navWorld">The world</a><a href="#proof" data-t="navProof">How sure are we?</a></nav>
+  <select id="lang" aria-label="Language"></select>
 </header>
 <main>
   <section class="ask" id="answer">
     <div class="ask-text">
       <form id="find" role="search" autocomplete="off">
-        <label for="place" class="question">Will a clay pot keep insulin cool enough in</label>
+        <label for="place" class="question" data-t="question">Will a clay pot keep insulin cool enough in</label>
         <div class="place-box">
           <input id="place" type="text" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" spellcheck="false">
           <button type="button" id="here">Use my location</button>
           <ul id="matches" role="listbox" aria-label="Matching places" hidden></ul>
         </div>
       </form>
-      <div class="tries"><span>Try</span><span id="tries"></span></div>
+      <div class="tries"><span data-t="try">Try</span><span id="tries"></span></div>
+      <p class="note" data-t="note" hidden></p>
       <div id="verdict" aria-live="polite"></div>
     </div>
     <figure class="pot" id="pot"></figure>
@@ -35,24 +37,25 @@
   <section id="week" class="panel">
     <div class="panel-head">
       <div><h2 id="week-title">The next 7 days</h2><p id="week-sub"></p></div>
-      <button type="button" id="live" hidden>Back to this week</button>
+      <button type="button" id="live" hidden data-t="back">Back to this week</button>
     </div>
     <form id="setup" class="setup">
-      <label>Limit on the leaflet<select id="limit"><option value="30">30 °C</option><option value="25">25 °C</option></select></label>
-      <label>The room<select id="room"></select></label>
-      <label>Where the pot stands<select id="spot"><option value="still">Indoors, still air</option><option value="breezy">In a breeze</option></select></label>
-      <label id="thermo-wrap">Room thermometer now, if you have one<span class="unit"><input id="thermo" type="number" inputmode="decimal" step="0.1" min="-10" max="60" placeholder="e.g. 31.5">°C</span></label>
+      <label><span data-t="limit">Limit on the leaflet</span><select id="limit"><option value="30">30 °C</option><option value="25">25 °C</option></select></label>
+      <label><span data-t="room">The room</span><select id="room"></select></label>
+      <label><span data-t="spot">Where the pot stands</span><select id="spot"><option value="still" data-t="still">Indoors, still air</option><option value="breezy" data-t="breezy">In a breeze</option></select></label>
+      <label id="thermo-wrap"><span data-t="thermo">Room thermometer now, if you have one</span><span class="unit"><input id="thermo" type="number" inputmode="decimal" step="0.1" min="-10" max="60" placeholder="e.g. 31.5">°C</span></label>
     </form>
     <div id="chart" class="chart"></div>
+    <p id="sure" class="sure"></p>
     <div class="todo" id="todo"></div>
   </section>
 
   <section id="year" class="panel">
     <div class="panel-head">
-      <div><h2>Every hour of the past year</h2><p id="year-sub">Loading a year of recorded weather…</p></div>
+      <div><h2 data-t="yearTitle">Every hour of the past year</h2><p id="year-sub">Loading a year of recorded weather…</p></div>
       <div class="switch" role="radiogroup" aria-label="Where the insulin is kept">
-        <label><input type="radio" name="keep" value="room" checked><span>On a shelf</span></label>
-        <label><input type="radio" name="keep" value="pot"><span>In the clay pot</span></label>
+        <label><input type="radio" name="keep" value="room" checked><span data-t="shelf">On a shelf</span></label>
+        <label><input type="radio" name="keep" value="pot"><span data-t="pot">In the clay pot</span></label>
       </div>
     </div>
     <div id="heat"></div>
@@ -61,33 +64,35 @@
 
   <section id="world" class="panel">
     <div class="panel-head">
-      <div><h2>Where the pot works</h2><p id="world-sub"></p></div>
-      <div class="switch" role="radiogroup" aria-label="Limit on the leaflet"><label><input type="radio" name="wl" value="30" checked><span>30 °C leaflet</span></label><label><input type="radio" name="wl" value="25"><span>25 °C leaflet</span></label></div>
+      <div><h2 data-t="worldTitle">Where the pot works</h2><p id="world-sub"></p></div>
+      <div class="switch" role="radiogroup" aria-label="Limit on the leaflet"><label><input type="radio" name="wl" value="30" checked><span data-t="leaf30">30 °C leaflet</span></label><label><input type="radio" name="wl" value="25"><span data-t="leaf25">25 °C leaflet</span></label></div>
     </div>
+    <div class="warm"><h3 id="warm-t" data-t="warmTitle">If the world gets warmer</h3><div id="warm" role="radiogroup" aria-labelledby="warm-t"></div><p data-t="warmWhy">Places where the pot rescues at least 90% of hot hours. A simple what-if that adds the same heat to every hour and keeps relative humidity the same. It is not a climate projection.</p></div>
     <div class="month-row"><button type="button" id="play">Play the year</button><input id="month" type="range" min="0" max="12" value="0" aria-label="Month"><output id="month-name" for="month">Whole year</output></div>
     <div id="map"></div>
-    <details><summary>Show the map as a table</summary><div class="scroll"><table id="cities"></table></div></details>
+    <details><summary data-t="table">Show the map as a table</summary><div class="scroll"><table id="cities"></table></div></details>
   </section>
 
   <section id="proof" class="panel proof">
-    <h2>How sure are we?</h2>
-    <p class="lead">The pot model has one fitted number, taken from a year of measurements in Thailand. We then asked it to predict other studies it had never seen.</p>
+    <h2 data-t="proofTitle">How sure are we?</h2>
+    <p class="lead" data-t="lead">The pot model has one fitted number, taken from a year of measurements in Thailand. We then asked it to predict other studies it had never seen.</p>
     <div class="scroll"><table id="studies"></table></div>
     <div class="cols">
-      <div><h3>What can throw it off</h3><ul>
-        <li>Your room. Weather data is outdoors, so indoor heat is an estimate. Enter a thermometer reading to correct it.</li>
-        <li>Your pot. Glazed pots, sealed lids and dry sand cool far less. The model assumes two unglazed pots with wet sand between them and a damp cloth on top.</li>
-        <li>Sun. The model assumes shade. Direct sun adds heat it does not count.</li>
-      </ul><p>To allow for this, an hour counts as too hot from 1 °C below the limit.</p></div>
-      <div><h3>What it cannot tell you</h3><ul>
-        <li>Whether a vial of insulin still works. It only compares temperature with the limit on the leaflet.</li>
-        <li>What to do about your dose. Ask your nurse, doctor or pharmacist.</li>
-      </ul><p>Unopened insulin belongs in a fridge at 2 to 8 °C. A pot is only for the vial or pen in use, when there is no fridge.</p><p><strong>Some guidelines advise against clay pots.</strong> The East Africa Diabetes Study Group says to avoid them because insulin can become contaminated. If a pot is your best option, keep the insulin in a clean, sealed, dry bag, never in the water, and tell your nurse.</p></div>
+      <div><h3 data-t="offTitle">What can throw it off</h3><ul>
+        <li data-t="off1">Your room. Weather data is outdoors, so indoor heat is an estimate. Enter a thermometer reading to correct it.</li>
+        <li data-t="off2">Your pot. Glazed pots, sealed lids and dry sand cool far less. The model assumes two unglazed pots with wet sand between them and a damp cloth on top.</li>
+        <li data-t="off3">Sun. The model assumes shade. Direct sun adds heat it does not count.</li>
+        <li data-t="off4">The shading on the chart covers four cases: a room 1.5 °C warmer or cooler, with 75% or all of the pot wet. It is a spread of possibilities, not a probability.</li>
+      </ul><p data-t="margin">To allow for this, an hour counts as too hot from 1 °C below the limit.</p></div>
+      <div><h3 data-t="cantTitle">What it cannot tell you</h3><ul>
+        <li data-t="cant1">Whether a vial of insulin still works. It only compares temperature with the limit on the leaflet.</li>
+        <li data-t="cant2">What to do about your dose. Ask your nurse, doctor or pharmacist.</li>
+      </ul><p data-t="unopened">Unopened insulin belongs in a fridge at 2 to 8 °C. A pot is only for the vial or pen in use, when there is no fridge.</p><p data-t="warn"><strong>Some guidelines advise against clay pots.</strong> The East Africa Diabetes Study Group says to avoid them because insulin can become contaminated. If a pot is your best option, keep the insulin in a clean, sealed, dry bag, never in the water, and tell your nurse.</p></div>
     </div>
     <p class="sources">Weather and place search: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), including ERA5 reanalysis. Studies: <a href="https://doi.org/10.1080/07853890.2022.2067355">Taerahkun &amp; Sriphrapradang 2022</a>, <a href="https://doi.org/10.1111/dme.13194">Ogle et al. 2016</a>, <a href="https://d-lab.mit.edu/clay-pot-coolers">MIT D-Lab</a>. Coastlines: Natural Earth.</p>
   </section>
 </main>
-<footer><p>Built for GenHacks 2026. Not a medical device. No account, and nothing you type is stored on a server of ours.</p></footer>
+<footer><p data-t="foot">Built for GenHacks 2026. Not a medical device. No account, and nothing you type is stored on a server of ours.</p></footer>
 <div id="tip" class="tip" role="status" hidden></div>
 <section id="card" class="card" aria-hidden="true"></section>
 <script type="module" src="/src/main.ts"></script>

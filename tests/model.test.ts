@@ -3,6 +3,7 @@ import { satVapour, vapour, wetBulb } from '../src/model/psychro.ts';
 import { calibrate, heatFlow, SPOT, steadyPot, stepPot, waterLoss, WET_SHARE } from '../src/model/pot.ts';
 import { simulate, type Weather } from '../src/model/room.ts';
 import { judge, refillTimes } from '../src/model/verdict.ts';
+import { CASES, runCases, spanOf } from '../src/model/range.ts';
 import { predict, STUDIES } from '../src/model/studies.ts';
 
 const flat = (n: number, temp: number, rh: number, sun = 0): Weather => ({
@@ -100,5 +101,28 @@ describe('room and verdict', () => {
     expect(refillTimes(0.4)).toHaveLength(1);
     expect(refillTimes(1.5)).toHaveLength(2);
     expect(refillTimes(2.6)).toHaveLength(3);
+  });
+});
+
+describe('range when the pot or room differs', () => {
+  const w = flat(96, 34, 40, 300), base = { room: 'thick', spot: 'still', offset: 0 } as const;
+  const main = simulate(w, base);
+  it('covers a wet share the Mali average implies', () => {
+    const mali = STUDIES.find((s) => s.place === 'Samanko, Mali')!;
+    const f = calibrate(mali.room, mali.rh, mali.measured[0]);
+    expect(f).toBeGreaterThan(CASES.wet[0]); expect(f).toBeLessThan(CASES.wet[1]);
+  });
+  it('always contains the main estimate', () => {
+    spanOf(main, runCases(w, base)).forEach((s, i) => {
+      expect(s.roomLo).toBeLessThanOrEqual(main[i].room); expect(s.roomHi).toBeGreaterThanOrEqual(main[i].room);
+      expect(s.potLo).toBeLessThanOrEqual(main[i].pot); expect(s.potHi).toBeGreaterThanOrEqual(main[i].pot);
+    });
+  });
+  it('makes every case agree with a thermometer reading, which narrows the room', () => {
+    const offset = 1.2, fixed = simulate(w, { ...base, offset }), reading = { index: 60, room: fixed[60].room };
+    const cases = runCases(w, { ...base, offset }, reading);
+    for (const c of cases) expect(c[60].room).toBeCloseTo(reading.room, 6);
+    const width = (s: { roomLo: number; roomHi: number }) => s.roomHi - s.roomLo;
+    expect(width(spanOf(fixed, cases)[80])).toBeLessThan(width(spanOf(main, runCases(w, base))[80]));
   });
 });

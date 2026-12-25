@@ -45,6 +45,17 @@ button:hover { background: var(--ink); color: #fff; }
 .vapour path { animation: rise 3.2s ease-in-out infinite; } .vapour path:nth-child(even) { animation-delay: -1.6s; }
 @keyframes rise { 0% { transform: translateY(10px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
 
+#lang { height: 44px; padding: 0 10px; background: transparent; border: 1px solid #7d929c; border-radius: 8px; font-weight: 600; } .top nav { margin-left: auto; }
+.note { margin-top: 14px; font-size: .9375rem; color: var(--clay-ink); }
+.area { stroke: none; } .area.room { fill: var(--clay); fill-opacity: .14; } .area.pot { fill: var(--water); fill-opacity: .16; } .k.band { height: 11px; background: linear-gradient(90deg, rgb(194 87 26 / .28) 50%, rgb(11 123 168 / .3) 50%); }
+.sure { margin-top: 12px; font-weight: 600; } .sure:empty { display: none; }
+.warm { margin-bottom: 18px; } .warm p { margin-top: 10px; font-size: .9375rem; color: var(--soft); }
+#warm { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } #warm label { flex: 1; min-width: 110px; } #warm input { position: absolute; opacity: 0; }
+#warm span { display: grid; gap: 2px; padding: 10px 14px; border: 1px solid #9fb0b8; border-radius: 8px; cursor: pointer; } #warm b { font: 650 1.25rem var(--display); } #warm small { font-size: .9375rem; color: var(--soft); }
+#warm input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; } #warm input:checked + span small { color: #d5e1e6; } #warm input:focus-visible + span { outline: 3px solid var(--water); outline-offset: 2px; }
+/* Tamil and Hindi letters are taller and words run longer. */
+:lang(ta) h1, :lang(ta) h2, :lang(ta) h3, :lang(hi) h1, :lang(hi) h2, :lang(hi) h3 { line-height: 1.3; letter-spacing: 0; } :lang(ta) #verdict h1 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); line-height: 1.3; letter-spacing: 0; } :lang(hi) #verdict h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.3; letter-spacing: 0; } :lang(ta) .pot text.in-label { font-size: 14px; }
+
 .panel { background: var(--panel); border-radius: 16px; padding: 32px; margin-bottom: 20px; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 22px; } .panel-head p { margin-top: 8px; color: var(--soft); }
 .setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 20px; align-items: end; }
@@ -86,6 +97,7 @@ footer { padding: 16px 0 48px; color: var(--soft); font-size: .9375rem; }
   .ask { grid-template-columns: 1fr; gap: 20px; } .pot { max-width: 340px; margin-inline: auto; } .setup { grid-template-columns: 1fr 1fr; } .cols { grid-template-columns: 1fr; gap: 24px; } .todo, .panel-head { flex-direction: column; align-items: stretch; } .panel-head .switch { align-self: flex-start; }
 }
 @media (max-width: 600px) {
+  #studies { min-width: 720px; } :lang(ta) .tick.day { font-size: 10.5px; } :lang(ta) .switch span { padding: 0 8px; } #lang { margin-left: auto; }
   .top nav { display: none; } .top, main, footer { width: calc(100% - 28px); } .panel { padding: 22px 16px; border-radius: 12px; } .place-box { flex-direction: column; } #place { flex: none; width: 100%; font-size: 1.125rem; } .setup { grid-template-columns: 1fr; } #verdict { min-height: 0; }
   .heat-grid { grid-template-columns: 1fr; } .heat-y { display: none; } .heat-key { margin-left: 0; } .heat-key em { margin-left: 0; width: 100%; } .heat-x span:nth-child(even) { display: none; } .month-row { flex-wrap: wrap; } .month-row input { flex-basis: 100%; order: 3; } .switch span { padding: 0 12px; }
 }

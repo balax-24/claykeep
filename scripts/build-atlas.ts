@@ -9,6 +9,8 @@ import { judge } from '../src/model/verdict.ts';
 
 const YEAR = 2025;
 const LIMITS = [30, 25];
+/** What-if: add this many degrees to every hour and keep relative humidity as it was. */
+const WARMING = [0, 1, 2, 3];
 const CACHE = '.cache/atlas';
 mkdirSync(CACHE, { recursive: true });
 
@@ -41,12 +43,12 @@ async function worker() {
     try {
       const w = await load(lat, lon);
       if (w.temp.some((v) => v == null)) throw new Error('gaps in weather record');
-      const hours = simulate(w, { room: 'thick', spot: 'still', offset: 0 }).slice(48);
-      const byLimit = LIMITS.map((limit) => {
+      const runs = WARMING.map((d) => simulate({ ...w, temp: w.temp.map((t) => t + d) }, { room: 'thick', spot: 'still', offset: 0 }).slice(48));
+      const byLimit = LIMITS.map((limit) => [`l${limit}`, runs.map((hours) => {
         const y = judge(hours, limit);
         const months = Array.from({ length: 12 }, (_, m) => judge(hours.filter((h) => +h.time.slice(5, 7) === m + 1), limit));
-        return [`l${limit}`, [[y.shelfHours, y.potHours], ...months.map((m) => [m.shelfHours, m.potHours])]];
-      });
+        return [[y.shelfHours, y.potHours], ...months.map((m) => [m.shelfHours, m.potHours])];
+      })]);
       rows.push({ name, country, lat, lon, ...Object.fromEntries(byLimit) });
     } catch (e) { failed.push(`${name}: ${(e as Error).message}`); }
   }

@@ -34,6 +34,10 @@ Claykeep answers one question: **will a clay pot keep insulin under its limit wh
 5. Validation shown inside the app, including where it is weak
 6. Works offline after first load; printable card; calendar reminders
 
+7. Warming what-if on the atlas: +1, +2 and +3 °C
+8. Range shading for a patchy pot or a different room
+9. Tamil and Hindi, marked as not yet checked by a health worker
+
 ## Not doing
 - No claim that heat-exposed insulin is safe to inject. The app compares temperature to the limit printed on the leaflet.
 - No chatbot. It would not make the answer better.

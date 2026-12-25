@@ -1,4 +1,5 @@
 import type { Hour } from '../model/room.ts';
+import { t } from '../i18n.ts';
 import { $, clock, dayName, deg } from './dom.ts';
 
 const dots = Array.from({ length: 110 }, (_, i) => {
@@ -9,7 +10,7 @@ const dots = Array.from({ length: 110 }, (_, i) => {
 
 export function mountPot() {
   $('#pot').innerHTML = `
-<svg viewBox="0 0 400 420" role="img" aria-labelledby="pot-t"><title id="pot-t">Cutaway of a clay pot inside a larger clay pot, with wet sand between them and insulin in a sealed bag inside</title>
+<svg viewBox="0 0 400 420" role="img" aria-labelledby="pot-t"><title id="pot-t">${t.potTitle}</title>
   <defs>
     <clipPath id="outer"><path d="M52 96H348L322 338Q318 366 290 366H110Q82 366 78 338Z"/></clipPath>
   </defs>
@@ -28,9 +29,9 @@ export function mountPot() {
     <rect x="-17" y="-6" width="34" height="50" rx="5" fill="#eef6f8"/><rect x="-11" y="-17" width="22" height="13" rx="2" fill="#f0a35e"/>
     <rect x="-17" y="10" width="34" height="20" fill="#0b7ba8"/>
   </g>
-  <text x="200" y="146" class="in-label" text-anchor="middle">In the pot</text>
+  <text x="200" y="146" class="in-label" text-anchor="middle">${t.inPot}</text>
   <text x="200" y="184" class="in-temp" id="t-pot" text-anchor="middle">–</text>
-  <text x="200" y="28" class="out-label" text-anchor="middle">On the shelf</text>
+  <text x="200" y="28" class="out-label" text-anchor="middle">${t.onShelf}</text>
   <text x="200" y="62" class="out-temp" id="t-room" text-anchor="middle">–</text>
   <text x="200" y="398" class="cap" text-anchor="middle" id="t-when"></text>
 </svg>`;
@@ -44,7 +45,7 @@ export function clearPot() {
 export function showPot(h: Hour, limit: number, label: string) {
   $('#t-room').textContent = deg(h.room);
   $('#t-pot').textContent = deg(h.pot);
-  $('#t-when').textContent = `${label ? label + ', ' : ''}${dayName(h.time)} ${clock(h.time)}. Air ${Math.round(h.rh)}% humid`;
+  $('#t-when').textContent = `${label ? label + ', ' : ''}${dayName(h.time)} ${clock(h.time)}. ${t.humid(Math.round(h.rh))}`;
   $('#t-room').classList.toggle('hot', h.room > limit - 1);
   $('#t-pot').classList.toggle('hot', h.pot > limit - 1);
   $<SVGElement>('.vapour').style.opacity = String(Math.min(1, 0.1 + h.litres * 24 / 1.6));

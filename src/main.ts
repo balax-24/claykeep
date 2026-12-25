@@ -5,11 +5,13 @@ import { ROOMS, simulate, type Hour, type Setup, type Weather } from './model/ro
 import { isHot, judge, MARGIN, refillTimes, type Verdict } from './model/verdict.ts';
 import { predict, STUDIES } from './model/studies.ts';
 import { forecast, lastYear, search, SPINUP, type Place } from './data/weather.ts';
-import { $, asDate, clock, dayMonth, dayName, deg, esc, MONTHS } from './ui/dom.ts';
+import { runCases, spanOf } from './model/range.ts';
+import { firstLang, LANGS, packs, PAGE, setLang, t, type Facts, type Lang } from './i18n.ts';
+import { $, asDate, clock, dayMonth, dayName, deg, esc, monthName } from './ui/dom.ts';
 import { clearPot, mountPot, showPot } from './ui/pot.ts';
 import { drawChart } from './ui/chart.ts';
 import { drawHeat, setKeep } from './ui/heat.ts';
-import { mountMap, setMapLimit } from './ui/map.ts';
+import { mountMap, relabelMap, setMapLimit } from './ui/map.ts';
 import { refillCalendar } from './ui/ics.ts';
 
 const TRIES: Place[] = [
@@ -30,14 +32,20 @@ let replay: number | null = null;
 let ticket = 0;
 
 const n = (x: number) => Math.round(x).toLocaleString('en');
-const hrs = (x: number) => `${n(x)} ${x === 1 ? 'hour' : 'hours'}`;
 
-function weekHours(): { hours: Hour[]; nowIndex: number } | null {
-  if (replay !== null) return yearHours.length ? { hours: yearHours.slice(replay * 24, replay * 24 + 168), nowIndex: 15 } : null;
+function weekHours(): { hours: Hour[]; cases: Hour[][] } | null {
+  if (replay !== null) {
+    if (!year || !yearHours.length) return null;
+    // yearHours starts a day into the record. Give each case up to two days to settle.
+    const start = (replay + 1) * 24, from = Math.max(0, start - SPINUP), cut = (a: number[]) => a.slice(from, start + 168);
+    const w: Weather = { time: year.time.slice(from, start + 168), temp: cut(year.temp), rh: cut(year.rh), pressure: cut(year.pressure), sun: cut(year.sun) };
+    return { hours: yearHours.slice(replay * 24, replay * 24 + 168), cases: runCases(w, { ...setup, offset: 0 }).map((c) => c.slice(start - from)) };
+  }
   if (!live) return null;
-  const all = simulate(live.weather, setup);
-  const from = Math.max(SPINUP, live.weather.time.indexOf(live.now));
-  return { hours: all.slice(from, from + 168), nowIndex: 0 };
+  const now = live.weather.time.indexOf(live.now), from = Math.max(SPINUP, now);
+  const all = simulate(live.weather, setup), week = (h: Hour[]) => h.slice(from, from + 168);
+  const reading = setup.offset && now >= 0 ? { index: now, room: all[now].room } : undefined;
+  return { hours: week(all), cases: runCases(live.weather, setup, reading).map(week) };
 }
 
 /** Longest stretch in which even the pot is too warm. */
@@ -51,42 +59,31 @@ function worstGap(hours: Hour[]): [Hour, Hour] | null {
   return best && [hours[best[0]], hours[best[1]]];
 }
 
-function words(v: Verdict, hours: Hour[]): { head: string; body: string } {
-  const was = replay !== null;
-  const shelf = `On the shelf, insulin ${was ? 'would have spent' : 'would spend'} ${hrs(v.shelfHours)} of the week too hot, peaking at ${deg(v.shelfPeak)}.`;
-  switch (v.outcome) {
-    case 'shelf-ok': return { head: was ? 'No pot was needed that week.' : 'No pot needed this week.', body: `An ordinary shelf peaks at ${deg(v.shelfPeak)}, safely under the ${limit}° limit. Keep insulin out of the sun and check again next week.` };
-    case 'too-cold': return { head: 'Heat is not the problem here.', body: 'The room may come close to freezing. Insulin that has frozen has to be thrown away, so keep it near you and off the window sill.' };
-    case 'pot-works': return { head: was ? 'Yes, all week.' : 'Yes. Use the pot.', body: `${shelf} In the pot, none: it peaks at ${deg(v.potPeak)}. Keep it in a sealed, dry bag.` };
-    default: {
-      const gap = worstGap(hours);
-      const when = gap ? ` The longest stretch the pot can’t cover is ${dayName(gap[0].time)} ${clock(gap[0].time)} to ${dayName(gap[1].time)} ${clock(gap[1].time)}.` : '';
-      return v.outcome === 'pot-helps'
-        ? { head: 'It helps, but not enough.', body: `${shelf} The pot cuts that to ${hrs(v.potHours)}.${when} Use it with a sealed, dry bag, and plan a fridge for those hours.` }
-        : { head: 'No. Find a fridge.', body: `${shelf} The pot only cuts that to ${hrs(v.potHours)}, because the air is too hot and damp for water to evaporate fast.${when} Ask a clinic, pharmacy or neighbour about cold storage.` };
-    }
-  }
+function facts(v: Verdict, hours: Hour[]): Facts {
+  const gap = worstGap(hours), when = (h: Hour) => `${dayName(h.time)} ${clock(h.time)}`;
+  return { was: replay !== null, shelf: v.shelfHours, pot: v.potHours, shelfPeak: deg(v.shelfPeak), potPeak: deg(v.potPeak), limit, gap: gap && [when(gap[0]), when(gap[1])] };
 }
 
 function renderWeek() {
   const wk = weekHours();
   if (!wk || !wk.hours.length) return;
-  const { hours, nowIndex } = wk;
-  const v = judge(hours, limit), w = words(v, hours), was = replay !== null;
+  const { hours, cases } = wk;
+  const v = judge(hours, limit), w = t.verdict(v.outcome, facts(v, hours)), was = replay !== null;
+  const others = cases.map((c) => judge(c, limit)), pots = [v, ...others].map((x) => x.potHours);
   $('#verdict').className = v.outcome;
   $('#verdict').innerHTML = `<h1>${w.head}</h1><p>${w.body}</p>`;
-  const range = `${dayMonth(hours[0].time)} to ${dayMonth(hours[hours.length - 1].time)}`;
-  $('#week-title').textContent = was ? `Replay: ${range} ${hours[0].time.slice(0, 4)}` : 'The next 7 days';
-  $('#week-sub').textContent = `${was ? 'Recorded' : 'Forecast'} weather for ${place.name}, run through the model.`;
+  $('#sure').textContent = t.sure({ outcome: v.outcome, best: Math.min(...pots), worst: Math.max(...pots), shelfWorst: Math.max(...others.map((x) => x.shelfHours)), measured: !was && setup.offset !== 0 });
+  $('#week-title').textContent = was ? t.replay(dayMonth(hours[0].time), dayMonth(hours[hours.length - 1].time), hours[0].time.slice(0, 4)) : t.weekTitle;
+  $('#week-sub').textContent = t.weekSub(was, place.name);
   $('#live').hidden = !was;
   $('#thermo-wrap').classList.toggle('off', was);
   $<HTMLInputElement>('#thermo').disabled = was;
   const idle = () => {
-    const i = was ? hours.reduce((b, h, j) => (h.room > hours[b].room ? j : b), 0) : nowIndex;
-    showPot(hours[i], limit, was ? 'Hottest hour' : 'Now');
+    const i = was ? hours.reduce((b, h, j) => (h.room > hours[b].room ? j : b), 0) : 0;
+    showPot(hours[i], limit, was ? t.hottest : t.now);
   };
   idle();
-  drawChart(hours, limit, (h) => (h ? showPot(h, limit, '') : idle()));
+  drawChart(hours, spanOf(hours, cases), limit, (h) => (h ? showPot(h, limit, '') : idle()));
   renderTodo(v, hours, was);
 }
 
@@ -94,9 +91,9 @@ function renderTodo(v: Verdict, hours: Hour[], was: boolean) {
   const box = $('#todo');
   if (v.outcome === 'shelf-ok' || v.outcome === 'too-cold') { box.innerHTML = ''; return; }
   const times = refillTimes(v.litresPerDay);
-  const nice = times.map((t) => clock(`2000-01-01T${t}`)).join(', ').replace(/, ([^,]*)$/, ' and $1');
-  box.innerHTML = `<div><strong>Water it at ${nice}.</strong><p>The pot loses about ${v.litresPerDay.toFixed(1)} litres a day in this air. Dry sand stops cooling. Never use a glazed jar with a closed lid: in the Thai study it gave no cooling at all.</p></div>
-<div class="acts">${was ? '' : '<button type="button" id="ics">Add watering reminders</button>'}<button type="button" id="print">Print the pot card</button></div>`;
+  const nice = t.list(times.map((x) => clock(`2000-01-01T${x}`)));
+  box.innerHTML = `<div><strong>${t.waterAt(nice)}</strong><p>${t.waterWhy(v.litresPerDay.toFixed(1))}</p></div>
+<div class="acts">${was ? '' : `<button type="button" id="ics">${t.remind}</button>`}<button type="button" id="print">${t.print}</button></div>`;
   box.querySelector('#ics')?.addEventListener('click', () => {
     const next = asDate(hours[0].time); next.setUTCDate(next.getUTCDate() + 1);
     const url = URL.createObjectURL(new Blob([refillCalendar(times, next.toISOString().slice(0, 10), place.name)], { type: 'text/calendar' }));
@@ -108,15 +105,16 @@ function renderTodo(v: Verdict, hours: Hour[], was: boolean) {
 }
 
 function renderCard(times: string[]) {
-  const step = (d: string, t: string) => `<li><svg viewBox="0 0 80 80" aria-hidden="true">${d}</svg><p>${t}</p></li>`;
+  const steps = t.cardSteps(times.join(', '));
+  const step = (d: string, i: number) => `<li><svg viewBox="0 0 80 80" aria-hidden="true">${d}</svg><p>${steps[i]}</p></li>`;
   const pot = '<path d="M14 26h52l-6 40H20z" fill="none" stroke="#000" stroke-width="3"/><path d="M26 26h28l-4 30H30z" fill="none" stroke="#000" stroke-width="3"/>';
-  $('#card').innerHTML = `<h1>Clay pot for insulin</h1><p class="where">${esc(place.name)}. Limit on the leaflet: ${limit} °C</p><ol>
-${step(pot + '<path d="M18 40h9M19 50h10M53 40h9M51 50h10" stroke="#000" stroke-width="3" stroke-dasharray="2 4"/>', 'Put a small unglazed pot inside a large one. Fill the gap with sand.')}
-${step(pot + '<path d="M40 4c6 8 8 11 8 14a8 8 0 0 1-16 0c0-3 2-6 8-14z"/>', `Wet the sand at ${times.join(', ')}.`)}
-${step(pot + '<rect x="33" y="32" width="14" height="18" rx="2"/>', 'Seal the insulin in a clean, dry plastic bag. Put it in the small pot.')}
-${step(pot + '<path d="M8 26q8-9 16 0t16 0 16 0 16 0" fill="none" stroke="#000" stroke-width="4"/>', 'Cover with a damp cloth. Do not use a closed lid.')}
-${step('<circle cx="40" cy="40" r="13"/><path d="M40 8v12M40 60v12M8 40h12M60 40h12M17 17l9 9M54 54l9 9M63 17l-9 9M26 54l-9 9" stroke="#000" stroke-width="4"/><path d="M10 70L70 10" stroke="#000" stroke-width="6"/>', 'Keep the pot in the shade where air moves.')}
-</ol><p>Throw away insulin that has frozen, changed colour or has lumps. If blood sugar is unexpectedly high, ask a nurse or pharmacist.</p>`;
+  $('#card').innerHTML = `<h1>${t.cardTitle}</h1><p class="where">${esc(t.cardWhere(place.name, limit))}</p><ol>
+${step(pot + '<path d="M18 40h9M19 50h10M53 40h9M51 50h10" stroke="#000" stroke-width="3" stroke-dasharray="2 4"/>', 0)}
+${step(pot + '<path d="M40 4c6 8 8 11 8 14a8 8 0 0 1-16 0c0-3 2-6 8-14z"/>', 1)}
+${step(pot + '<rect x="33" y="32" width="14" height="18" rx="2"/>', 2)}
+${step(pot + '<path d="M8 26q8-9 16 0t16 0 16 0 16 0" fill="none" stroke="#000" stroke-width="4"/>', 3)}
+${step('<circle cx="40" cy="40" r="13"/><path d="M40 8v12M40 60v12M8 40h12M60 40h12M17 17l9 9M54 54l9 9M63 17l-9 9M26 54l-9 9" stroke="#000" stroke-width="4"/><path d="M10 70L70 10" stroke="#000" stroke-width="6"/>', 4)}
+</ol><p>${t.cardFoot}</p>${t === packs.en ? '' : `<p>${$('.note').textContent}</p>`}`;
 }
 
 function renderYear() {
@@ -125,9 +123,7 @@ function renderYear() {
   const whole = Math.floor(yearHours.length / 24) * 24;
   yearHours = yearHours.slice(0, whole);
   const v = judge(yearHours, limit);
-  $('#year-sub').textContent = v.shelfHours === 0
-    ? `A shelf in ${place.name} never got too hot for a ${limit}° leaflet.`
-    : `A shelf in ${place.name} was too hot for ${n(v.shelfHours)} hours. In a clay pot, ${v.potHours === 0 ? 'none' : n(v.potHours)}.`;
+  $('#year-sub').textContent = t.yearSub(place.name, limit, v.shelfHours, v.potHours);
   drawHeat(yearHours, limit - MARGIN, (day) => {
     replay = Math.min(day, whole / 24 - 7);
     renderWeek();
@@ -136,16 +132,16 @@ function renderYear() {
   const by = new Map<string, Hour[]>();
   for (const h of yearHours) { const k = h.time.slice(0, 7); by.set(k, [...(by.get(k) ?? []), h]); }
   const rows = [...by].map(([k, hs]) => ({ k, part: hs.length < 27 * 24, v: judge(hs, limit) }));
-  const head = rows.map((r) => `<th class="n" scope="col">${MONTHS[+r.k.slice(5) - 1]}${r.part ? '*' : ''}</th>`).join('');
+  const head = rows.map((r) => `<th class="n" scope="col">${monthName(+r.k.slice(5) - 1)}${r.part ? '*' : ''}</th>`).join('');
   const cells = (f: (v: Verdict) => string) => rows.map((r) => `<td class="n">${f(r.v)}</td>`).join('');
-  $('#months').innerHTML = `<caption>Hours too hot, by month${rows.some((r) => r.part) ? ' (* part of a month)' : ''}</caption><thead><tr><td></td>${head}</tr></thead><tbody><tr><th scope="row">On a shelf</th>${cells((x) => n(x.shelfHours))}</tr><tr><th scope="row">In the clay pot</th>${cells((x) => n(x.potHours))}</tr></tbody>`;
+  $('#months').innerHTML = `<caption>${t.monthsCaption(rows.some((r) => r.part))}</caption><thead><tr><td></td>${head}</tr></thead><tbody><tr><th scope="row">${t.onShelf}</th>${cells((x) => n(x.shelfHours))}</tr><tr><th scope="row">${t.inClayPot}</th>${cells((x) => n(x.potHours))}</tr></tbody>`;
 }
 
 function fail(where: string, e: unknown) {
   const offline = !navigator.onLine;
-  const msg = offline ? 'You are offline and this place has not been saved yet.' : e instanceof TypeError ? 'Could not reach the weather service.' : (e as Error).message;
+  const msg = offline ? t.errOffline : e instanceof TypeError ? t.errReach : (e as Error).message;
   $(where).innerHTML = where === '#verdict'
-    ? `<h1>No forecast yet.</h1><p>${esc(msg)}</p><button type="button" class="again">Try again</button>` : esc(msg);
+    ? `<h1>${t.noForecast}</h1><p>${esc(msg)}</p><button type="button" class="again">${t.again}</button>` : esc(msg);
   $(where).querySelector('.again')?.addEventListener('click', () => open(place));
 }
 
@@ -157,13 +153,13 @@ async function open(p: Place) {
   history.replaceState(null, '', `#at=${p.lat.toFixed(3)},${p.lon.toFixed(3)},${encodeURIComponent(p.name)},${encodeURIComponent(p.region)}`);
   document.body.classList.add('busy');
   $('#heat').innerHTML = ''; $('#months').innerHTML = '';
-  $('#year-sub').textContent = 'Loading a year of recorded weather…';
+  $('#year-sub').textContent = t.yearLoading;
   const a = forecast(p).then((r) => { if (mine === ticket) { live = r; if (replay === null) renderWeek(); } })
     .catch((e) => {
       if (mine !== ticket) return;
       fail('#verdict', e);
       // Never leave another place's numbers on screen.
-      $('#chart').innerHTML = ''; $('#todo').innerHTML = ''; $('#week-sub').textContent = '';
+      $('#chart').innerHTML = ''; $('#todo').innerHTML = ''; $('#sure').textContent = ''; $('#week-sub').textContent = '';
       $('#verdict').className = ''; clearPot();
     })
     .finally(() => { if (mine === ticket) document.body.classList.remove('busy'); });
@@ -189,7 +185,7 @@ function wireSearch() {
   const paint = () => {
     list.innerHTML = found.length
       ? found.map((p, i) => `<li role="option" id="m${i}" aria-selected="${i === sel}"><b>${esc(p.name)}</b> ${esc(p.region)}</li>`).join('')
-      : '<li class="none">No place by that name. Try the nearest town.</li>';
+      : `<li class="none">${t.noPlace}</li>`;
     list.hidden = false; box.setAttribute('aria-expanded', 'true');
     if (sel >= 0) box.setAttribute('aria-activedescendant', `m${sel}`);
   };
@@ -199,7 +195,7 @@ function wireSearch() {
     const q = box.value.split(',')[0].trim();
     if (q.length < 2) return close();
     try { found = await search(q, ctl.signal); sel = -1; if (pickFirst && found.length) choose(0); else paint(); }
-    catch (e) { if ((e as Error).name !== 'AbortError') { list.innerHTML = '<li class="none">Place search is not answering. Check your connection.</li>'; list.hidden = false; } }
+    catch (e) { if ((e as Error).name !== 'AbortError') { list.innerHTML = `<li class="none">${t.searchDown}</li>`; list.hidden = false; } }
   };
   box.addEventListener('focus', () => box.select());
   box.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => look(), 250); });
@@ -214,11 +210,11 @@ function wireSearch() {
   box.addEventListener('blur', () => setTimeout(close, 100));
   $('#here').addEventListener('click', () => {
     const b = $<HTMLButtonElement>('#here');
-    if (!navigator.geolocation) { b.textContent = 'Not available here'; return; }
-    b.textContent = 'Finding you…';
+    if (!navigator.geolocation) { b.textContent = t.noGeo; return; }
+    b.textContent = t.finding;
     navigator.geolocation.getCurrentPosition(
-      (g) => { b.textContent = 'Use my location'; open({ name: 'My location', region: '', lat: +g.coords.latitude.toFixed(2), lon: +g.coords.longitude.toFixed(2) }); },
-      () => { b.textContent = 'Location blocked. Type a town'; }, { timeout: 10000, maximumAge: 6e5 });
+      (g) => { b.textContent = t.here; open({ name: t.myPlace, region: '', lat: +g.coords.latitude.toFixed(2), lon: +g.coords.longitude.toFixed(2) }); },
+      () => { b.textContent = t.blocked; }, { timeout: 10000, maximumAge: 6e5 });
   });
 }
 
@@ -227,14 +223,37 @@ function fromHash(): Place | null {
   if (!m) return null;
   const lat = +m[1], lon = +m[2];
   if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
-  try { return { lat, lon, name: decodeURIComponent(m[3]) || 'This place', region: decodeURIComponent(m[4]) }; } catch { return null; }
+  try { return { lat, lon, name: decodeURIComponent(m[3]) || t.thisPlace, region: decodeURIComponent(m[4]) }; } catch { return null; }
 }
 
-mountPot();
-$('#room').innerHTML = Object.entries(ROOMS).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('');
 $('#tries').innerHTML = TRIES.map((p, i) => `<button type="button" data-i="${i}">${p.name}</button>`).join('');
 $('#tries').addEventListener('click', (e) => { const i = (e.target as HTMLElement).dataset.i; if (i) open(TRIES[+i]); });
-$('#studies').innerHTML = `<thead><tr><th>Where</th><th class="n">Room</th><th class="n">Humidity</th><th class="n">Measured in pot</th><th class="n">Model says</th><th>Notes</th></tr></thead><tbody>${STUDIES.map((s) => `<tr class="${s.role}"><td>${s.place}<br><a href="${s.url}">${s.source}</a></td><td class="n">${s.room.toFixed(1)}°</td><td class="n">${s.rh}%</td><td class="n">${s.measured[0] === s.measured[1] ? deg(s.measured[0]) : `${deg(s.measured[0])} to ${deg(s.measured[1])}`}</td><td class="n"><b>${deg(predict(s))}</b></td><td>${s.role === 'calibration' ? '<b>Fitted.</b> ' : '<b>Blind test.</b> '}${s.note}</td></tr>`).join('')}</tbody>`;
+
+const english = new Map([...document.querySelectorAll<HTMLElement>('[data-t]')].map((e) => [e, e.innerHTML]));
+/** Put every visible word into one language, keeping the place, limit and room as they are. */
+function applyLang(l: Lang) {
+  setLang(l);
+  document.documentElement.lang = l;
+  $<HTMLSelectElement>('#lang').value = l;
+  for (const [e, was] of english) e.innerHTML = l === 'en' ? was : PAGE[l][e.dataset.t!];
+  $('.note').hidden = l === 'en';
+  mountPot();
+  $('#here').textContent = t.here;
+  $('#room').innerHTML = (Object.keys(ROOMS) as Setup['room'][]).map((k) => `<option value="${k}">${t.rooms[k]}</option>`).join('');
+  $<HTMLSelectElement>('#room').value = setup.room;
+  $('#studies').innerHTML = `<thead><tr>${t.studyHead.map((h, i) => `<th${i > 0 && i < 5 ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${STUDIES.map((s) => `<tr class="${s.role}"><td>${s.place}<br><a href="${s.url}">${s.source}</a></td><td class="n">${s.room.toFixed(1)}°</td><td class="n">${s.rh}%</td><td class="n">${s.measured[0] === s.measured[1] ? deg(s.measured[0]) : t.to(deg(s.measured[0]), deg(s.measured[1]))}</td><td class="n"><b>${deg(predict(s))}</b></td><td>${s.role === 'calibration' ? `<b>${t.fitted}</b> ` : `<b>${t.blind}</b> `}${s.note}</td></tr>`).join('')}</tbody>`;
+}
+$('#lang').innerHTML = (Object.keys(LANGS) as Lang[]).map((l) => `<option value="${l}" lang="${l}">${LANGS[l]}</option>`).join('');
+let kept: string | null = null;
+try { kept = localStorage.getItem('claykeep-lang'); } catch { /* storage may be blocked */ }
+applyLang(firstLang(location.search, kept, navigator.languages));
+$('#lang').addEventListener('change', (e) => {
+  const l = (e.target as HTMLSelectElement).value as Lang;
+  try { localStorage.setItem('claykeep-lang', l); } catch { /* storage may be blocked */ }
+  // A language in the link was a starting point. The choice made here replaces it.
+  history.replaceState(null, '', location.pathname + location.hash);
+  applyLang(l); relabelMap(); redraw();
+});
 wireSearch();
 mountMap((p) => { open(p); scrollTo({ top: 0, behavior: 'smooth' }); });
 $('#setup').addEventListener('submit', (e) => e.preventDefault());

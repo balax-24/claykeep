@@ -1,3 +1,4 @@
+import { t } from '../i18n.ts';
 import type { Weather } from '../model/room.ts';
 
 export interface Place { name: string; region: string; lat: number; lon: number }
@@ -7,7 +8,7 @@ export const SPINUP = 48;
 
 async function getJson(url: string): Promise<any> {
   const r = await fetch(url);
-  if (!r.ok) throw new Error(r.status === 429 ? 'The free weather service is busy. Wait a minute, then try again.' : `The weather service answered with an error (${r.status}).`);
+  if (!r.ok) throw new Error(r.status === 429 ? t.errBusy : t.errStatus(r.status));
   return r.json();
 }
 
@@ -39,7 +40,7 @@ export async function lastYear(p: Place, today = new Date()): Promise<Weather> {
 
 export async function search(q: string, signal?: AbortSignal): Promise<Place[]> {
   const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&name=${encodeURIComponent(q)}`, { signal });
-  if (!r.ok) throw new Error('Place search is not answering.');
+  if (!r.ok) throw new Error(t.searchDown);
   const j = await r.json();
   return (j.results ?? []).map((x: any) => ({ name: x.name, region: [x.admin1, x.country].filter(Boolean).join(', '), lat: x.latitude, lon: x.longitude }));
 }
